@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户反馈管理 - 航空乘客满意度预测系统</title>
+    <!-- 引入Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://cdn.staticfile.net/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入jQuery -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-image: url('/static/airplane.png');
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+            display: flex;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            z-index: -1;
+        }
+        /* 左侧侧边栏 */
+        .sidebar {
+            width: 220px;
+            background: linear-gradient(180deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+            padding: 20px 0;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            box-shadow: 2px 0 10px rgba(22, 93, 255, 0.3);
+        }
+        .sidebar-brand {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+        .sidebar-brand i {
+            font-size: 22px;
+        }
+        .sidebar-menu {
+            list-style: none;
+        }
+        .sidebar-item {
+            margin: 5px 0;
+        }
+        .sidebar-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+        /* 主内容区 */
+        .main-content {
+            margin-left: 220px;
+            flex: 1;
+            padding: 20px;
+        }
+        /* 顶部导航栏 */
+        .navbar {
+            background: linear-gradient(90deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            box-shadow: 0 2px 10px rgba(22, 93, 255, 0.3);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-links a:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        /* 页面容器 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        /* 页面标题 */
+        .page-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(232, 232, 232, 0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-header h1 {
+            color: #0039CB;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-header h1 i {
+            font-size: 20px;
+        }
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-export-all {
+            background: #27AE60;
+            color: white;
+        }
+        .btn-export-all:hover {
+            background: #219653;
+            transform: translateY(-1px);
+        }
+        .btn-delete {
+            background: #E74C3C;
+            color: white;
+            padding: 5px 10px;
+            font-size: 13px;
+        }
+        .btn-delete:hover {
+            background: #C0392B;
+            transform: translateY(-1px);
+        }
+        .btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+            transform: none;
+        }
+        /* 反馈列表卡片 */
+        .feedback-list-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #F39C12;
+        }
+        .feedback-list-card h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        /* 表格样式 */
+        .feedback-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .feedback-table th, .feedback-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #E8E8E8;
+            font-size: 14px;
+            word-break: break-all;
+        }
+        .feedback-table th {
+            color: #666;
+            font-weight: 600;
+            background: #F8FBFF;
+            position: sticky;
+            top: 0;
+        }
+        .feedback-table tr:hover {
+            background: #F8FBFF;
+        }
+        /* 内容列限制高度 */
+        .content-cell {
+            max-width: 400px;
+            line-height: 1.5;
+        }
+        /* 加载和空状态 */
+        .loading-box {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        .empty-box {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 14px;
+        }
+        .error-tip {
+            color: #E74C3C;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 180px;
+            }
+            .main-content {
+                margin-left: 180px;
+            }
+            .feedback-table th, .feedback-table td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .content-cell {
+                max-width: 200px;
+            }
+            .btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧垂直侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-plane-departure"></i>
+            航空乘客满意度预测系统
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard_admin') }}" class="sidebar-link">
+                    <i class="fa-solid fa-house"></i>
+                    <span>首页</span>
+                </a>
+            </li>    
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                    <i class="fa-solid fa-user-circle"></i>
+                    <span>用户端首页</span>
+                </a>
+            </li>  
+            <li class="sidebar-item">
+                <a href="/admin/explore" class="sidebar-link">
+                    <i class="fa-solid fa-database"></i>
+                    <span>数据探索</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/train" class="sidebar-link">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>模型训练</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/models" class="sidebar-link">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span>模型管理</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/feedbacks" class="sidebar-link active">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>反馈管理</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/users" class="sidebar-link">
+                    <i class="fa-solid fa-users"></i>
+                    <span>用户管理</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="navbar">
+            <div class="nav-links">
+                <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出登录</a>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="page-header">
+                <h1><i class="fa-solid fa-comments"></i> 用户反馈管理</h1>
+                <button class="btn btn-export-all" onclick="exportAllFeedbacks()">
+                    <i class="fa-solid fa-file-export"></i> 导出全部反馈
+                </button>
+            </div>
+
+            <!-- 反馈列表卡片 -->
+            <div class="feedback-list-card">
+                <table class="feedback-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>用户名</th>
+                            <th>反馈内容</th>
+                            <th>联系方式</th>
+                            <th>提交时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="feedback_tbody">
+                        <tr>
+                            <td colspan="6" class="loading-box">
+                                <i class="fa-solid fa-spinner fa-spin"></i> 加载反馈列表中...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div id="list_error_tip" class="error-tip" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后，立即执行加载数据
+        console.log("✅ 页面HTML加载完成，准备执行初始化");
+        $(document).ready(function() {
+            console.log("✅ jQuery加载完成，开始获取反馈列表");
+            loadFeedbackList();
+        });
+
+        // 加载反馈列表
+        function loadFeedbackList() {
+            const tbody = $('#feedback_tbody');
+            const errorTip = $('#list_error_tip');
+            
+            errorTip.hide();
+            tbody.html('<tr><td colspan="6" class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> 加载反馈列表中...</td></tr>');
+
+            console.log("🔍 开始发起AJAX请求，地址：/admin/get_feedback_list");
+            
+            // 用jQuery的AJAX，兼容性最好
+            $.ajax({
+                url: '/admin/get_feedback_list',
+                type: 'GET',
+                timeout: 10000,
+                success: function(res) {
+                    console.log("📦 接口返回成功，数据：", res);
+                    if (res.code === 200) {
+                        renderFeedbackList(res.data || []);
+                    } else {
+                        throw new Error(res.msg || '接口返回错误');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("❌ 请求失败：", status, error);
+                    errorTip.text(`加载失败：${error || '网络错误'}`).show();
+                    tbody.html('');
+                }
+            });
+        }
+
+        // 渲染反馈列表
+        function renderFeedbackList(data) {
+            const tbody = $('#feedback_tbody');
+            console.log("🎨 开始渲染数据，共", data.length, "条");
+
+            if (data.length === 0) {
+                tbody.html('<tr><td colspan="6" class="empty-box">暂无用户反馈数据</td></tr>');
+                return;
+            }
+
+            let html = '';
+            data.forEach(function(feedback) {
+                html += `
+                    <tr>
+                        <td>${feedback.id || '-'}</td>
+                        <td>${feedback.username || '匿名用户'}</td>
+                        <td class="content-cell">${feedback.content || '-'}</td>
+                        <td>${feedback.contact || '-'}</td>
+                        <td>${feedback.create_time || '-'}</td>
+                        <td>
+                            <button class="btn btn-delete" onclick="deleteFeedback(${feedback.id})">
+                                <i class="fa-solid fa-trash"></i> 删除
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.html(html);
+            console.log("✅ 渲染完成");
+        }
+
+        // 删除单条反馈
+        function deleteFeedback(feedbackId) {
+            if (!confirm(`确定要删除这条反馈吗？删除后无法恢复！`)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/admin/delete_feedback',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ id: feedbackId }),
+                success: function(res) {
+                    if (res.code === 200) {
+                        alert('删除成功！');
+                        loadFeedbackList();
+                    } else {
+                        alert(`删除失败：${res.msg}`);
+                    }
+                },
+                error: function() {
+                    alert('请求失败，请检查后端服务');
+                }
+            });
+        }
+
+        // 导出全部反馈
+        function exportAllFeedbacks() {
+            console.log("📤 触发导出功能");
+            window.open('/admin/export_feedbacks', '_blank');
+        }
+    </script>
+</body>
+</html>

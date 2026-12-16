@@ -1,0 +1,22 @@
+feature,importance,rank
+Online boarding,0.32323045,1
+Class,0.17359987,2
+Inflight wifi service,0.13073732,3
+Leg room service,0.058872163,4
+Inflight entertainment,0.04075163,5
+Checkin service,0.033078577,6
+On-board service,0.031150647,7
+Gate location,0.03097733,8
+Seat comfort,0.02618177,9
+Departure/Arrival time convenient,0.024681577,10
+Cleanliness,0.023959557,11
+Inflight service,0.02198206,12
+Ease of Online booking,0.021786029,13
+Age,0.02020415,14
+Baggage handling,0.015244735,15
+Flight Distance,0.01238506,16
+Food and drink,0.005753511,17
+Departure Delay in Minutes,0.0054236045,18
+Gender_Male,0.0,19
+Customer Type_disloyal Customer,0.0,20
+Type of Travel_Personal Travel,0.0,21

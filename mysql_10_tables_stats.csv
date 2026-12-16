@@ -1,0 +1,11 @@
+﻿表名,中文名称,行数,列数,列名
+data_source,数据源信息,2,6,"id, data_type, data_path, data_size, preprocess_steps, update_time"
+feature_importance,特征重要性,21,5,"id, feature_id, importance_score, feature_rank, update_time"
+feature_info,特征信息,22,5,"id, feature_name, feature_type, feature_range, is_categorical"
+model_list,模型清单,3,6,"id, model_name, model_type, is_best, train_start_time, train_end_time"
+model_metrics,模型评估指标,3,7,"id, model_id, accuracy, auc, f1_score, recall, model_precision"
+model_params,模型参数,15,5,"id, model_id, param_name, param_value, param_type"
+predict_records,预测记录,2,7,"id, user_id, predict_time, feature_json, satisfaction, prob, ip_address"
+system_info,系统基础信息,1,6,"id, system_name, version, create_time, author, description"
+test_dataset,测试集数据,0,24,"id, age, flight_distance, inflight_wifi_service, departure_arrival_time_convenient, ease_of_online_booking, gate_location, food_and_drink, online_boarding, seat_comfort, inflight_entertainment, on_board_service, leg_room_service, baggage_handling, checkin_service, inflight_service, cleanliness, departure_delay_in_minutes, arrival_delay_in_minutes, gender, customer_type, type_of_travel, class, satisfaction_label"
+xgb_best_params,XGBoost最优参数,1,7,"id, learning_rate, max_depth, n_estimators, reg_alpha, reg_lambda, update_time"

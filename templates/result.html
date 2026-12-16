@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>预测结果 - 航空乘客满意度预测系统</title>
+    <style>
+        body {
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .result-box {
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .satisfied {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .unsatisfied {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .feature-box {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        a {
+            color: #2185d0;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>乘客满意度预测结果</h1>
+        <a href="/">← 返回预测表单</a>
+
+        <div class="result-box {{ 'satisfied' if satisfaction == '满意' else 'unsatisfied' }}">
+            <h2>预测结论：{{ satisfaction }}</h2>
+            <p>满意概率：{{ prob }}%</p>
+        </div>
+
+        <div class="feature-box">
+            <h3>输入的乘客特征：</h3>
+            <ul>
+                <li>性别：{{ input_data.Gender }}</li>
+                <li>年龄：{{ input_data.Age }}</li>
+                <li>舱位等级：{{ input_data.Class }}</li>
+                <li>飞行距离：{{ input_data['Flight Distance'] }} 公里</li>
+                <li>机上WiFi服务：{{ input_data['Inflight wifi service'] }} 分</li>
+                <li>在线登机服务：{{ input_data['Online boarding'] }} 分</li>
+            </ul>
+        </div>
+
+        <div class="feature-box">
+            <h3>影响满意度的TOP3特征：</h3>
+            <ul>
+                {% for feature in top_features %}
+                    <li>{{ feature[0] }}（类型：{{ feature[1] }}）</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <a href="/dashboard">查看系统数据仪表盘 →</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模型管理 - 航空乘客满意度预测系统</title>
+    <!-- 引入Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://lf6-cdn-tos.bytecdntp.com/cdn/expire-10-y/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入jQuery（用于AJAX请求） -->
+    <script src="https://lf6-cdn-tos.bytecdntp.com/cdn/expire-10-y/jquery/3.7.1/jquery.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-image: url('/static/airplane.png');
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+            display: flex;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            z-index: -1;
+        }
+        /* 左侧侧边栏 */
+        .sidebar {
+            width: 220px;
+            background: linear-gradient(180deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+            padding: 20px 0;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            box-shadow: 2px 0 10px rgba(22, 93, 255, 0.3);
+        }
+        .sidebar-brand {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+        .sidebar-brand i {
+            font-size: 22px;
+        }
+        .sidebar-menu {
+            list-style: none;
+        }
+        .sidebar-item {
+            margin: 5px 0;
+        }
+        .sidebar-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+        /* 主内容区 */
+        .main-content {
+            margin-left: 220px;
+            flex: 1;
+            padding: 20px;
+        }
+        /* 顶部导航栏 */
+        .navbar {
+            background: linear-gradient(90deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            box-shadow: 0 2px 10px rgba(22, 93, 255, 0.3);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-links a:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        /* 页面容器 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        /* 页面标题 */
+        .page-header {
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(232, 232, 232, 0.8);
+        }
+        .page-header h1 {
+            color: #0039CB;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-header h1 i {
+            font-size: 20px;
+        }
+        /* 模型列表卡片 */
+        .model-list-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #9B59B6;
+        }
+        .model-list-card h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        /* 表格样式 */
+        .model-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .model-table th, .model-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #E8E8E8;
+            font-size: 14px;
+        }
+        .model-table th {
+            color: #666;
+            font-weight: 600;
+            background: #F8FBFF;
+            position: sticky;
+            top: 0;
+        }
+        .model-table tr:hover {
+            background: #F8FBFF;
+        }
+        /* 按钮样式 */
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-right: 8px;
+        }
+        .btn-export {
+            background: #27AE60;
+            color: white;
+        }
+        .btn-export:hover {
+            background: #219653;
+            transform: translateY(-1px);
+        }
+        .btn-delete {
+            background: #E74C3C;
+            color: white;
+        }
+        .btn-delete:hover {
+            background: #C0392B;
+            transform: translateY(-1px);
+        }
+        .btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+            transform: none;
+        }
+        /* 加载和空状态 */
+        .loading-box {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        .empty-box {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 14px;
+        }
+        .error-tip {
+            color: #E74C3C;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 180px;
+            }
+            .main-content {
+                margin-left: 180px;
+            }
+            .model-table th, .model-table td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .btn {
+                padding: 4px 8px;
+                font-size: 12px;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧垂直侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-plane-departure"></i>
+            航空乘客满意度预测系统
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard_admin') }}" class="sidebar-link">
+                    <i class="fa-solid fa-house"></i>
+                    <span>首页</span>
+                </a>
+            </li>    
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                    <i class="fa-solid fa-user-circle"></i>
+                    <span>用户端首页</span>
+                </a>
+            </li>  
+            <li class="sidebar-item">
+                <a href="/admin/explore" class="sidebar-link">
+                    <i class="fa-solid fa-database"></i>
+                    <span>数据探索</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/train" class="sidebar-link">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>模型训练</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/models" class="sidebar-link active">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span>模型管理</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/feedbacks" class="sidebar-link">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>反馈管理</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/users" class="sidebar-link">
+                    <i class="fa-solid fa-users"></i>
+                    <span>用户管理</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="navbar">
+            <div class="nav-links">
+                <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出登录</a>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="page-header">
+                <h1><i class="fa-solid fa-cubes"></i> 模型管理</h1>
+            </div>
+
+            <!-- 模型列表卡片 -->
+            <div class="model-list-card">
+                <h2>模型文件列表</h2>
+                <table class="model-table">
+                    <thead>
+                        <tr>
+                            <th>文件名</th>
+                            <th>模型类型</th>
+                            <th>文件类型</th>
+                            <th>文件大小</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="model_tbody">
+                        <tr>
+                            <td colspan="6" class="loading-box">
+                                <i class="fa-solid fa-spinner fa-spin"></i> 加载模型列表中...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div id="list_error_tip" class="error-tip" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后执行
+        window.onload = function() {
+            console.log("✅ 页面加载完成，开始请求模型列表");
+            loadModelList();
+        };
+
+        // 加载模型列表
+        function loadModelList() {
+            const tbody = document.getElementById('model_tbody');
+            tbody.innerHTML = '<tr><td colspan="6" class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> 加载模型列表中...</td></tr>';
+
+            // 用原生JS发起请求，不依赖jQuery
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', '/admin/get_model_list', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        try {
+                            const res = JSON.parse(xhr.responseText);
+                            console.log("✅ 收到后端数据：", res);
+                            renderModelList(res.data || []);
+                        } catch (e) {
+                            console.error("❌ JSON解析失败：", e);
+                            renderError("数据解析失败");
+                        }
+                    } else {
+                        console.error("❌ 请求失败，状态码：", xhr.status);
+                        renderError("请求失败，请检查后端");
+                    }
+                }
+            };
+            xhr.send();
+        }
+
+        // 渲染模型列表
+        function renderModelList(data) {
+            const tbody = document.getElementById('model_tbody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-box">暂无模型文件，请先完成模型训练</td></tr>';
+                return;
+            }
+
+            data.forEach(function(model) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${model.filename}</td>
+                    <td>${model.model_type}</td>
+                    <td>${model.file_type}</td>
+                    <td>${model.file_size}</td>
+                    <td>${model.create_time}</td>
+                    <td>
+                        <button class="btn btn-export" onclick="exportModel('${model.filename}')">
+                            <i class="fa-solid fa-download"></i> 导出
+                        </button>
+                        <button class="btn btn-delete" onclick="deleteModel('${model.filename}')">
+                            <i class="fa-solid fa-trash"></i> 删除
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 渲染错误
+        function renderError(msg) {
+            const tbody = document.getElementById('model_tbody');
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-box">${msg}</td></tr>`;
+        }
+
+        // 导出模型
+        function exportModel(filename) {
+            window.open(`/admin/export_model?filename=${encodeURIComponent(filename)}`, '_blank');
+        }
+
+        // 删除模型
+        function deleteModel(filename) {
+            if (!confirm(`确定要删除模型文件【${filename}】吗？删除后无法恢复！`)) {
+                return;
+            }
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/admin/delete_model', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        const res = JSON.parse(xhr.responseText);
+                        if (res.code === 200) {
+                            alert('删除成功！');
+                            loadModelList();
+                        } else {
+                            alert(`删除失败：${res.msg}`);
+                        }
+                    } else {
+                        alert('请求失败，请检查后端');
+                    }
+                }
+            };
+            xhr.send(JSON.stringify({ filename: filename }));
+        }
+    </script>

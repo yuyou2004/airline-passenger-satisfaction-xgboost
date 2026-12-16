@@ -1,0 +1,23 @@
+全部特征列表（按训练时的顺序）：
+1. Age
+2. Flight Distance
+3. Inflight wifi service
+4. Departure/Arrival time convenient
+5. Ease of Online booking
+6. Gate location
+7. Food and drink
+8. Online boarding
+9. Seat comfort
+10. Inflight entertainment
+11. On-board service
+12. Leg room service
+13. Baggage handling
+14. Checkin service
+15. Inflight service
+16. Cleanliness
+17. Departure Delay in Minutes
+18. Arrival Delay in Minutes
+19. Gender
+20. Customer Type
+21. Type of Travel
+22. Class

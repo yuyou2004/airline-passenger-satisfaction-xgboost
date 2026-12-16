@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>航空乘客满意度预测系统 - 登录</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+        }
+        /* 核心修改：添加背景图，替换原有渐变背景 */
+        body {
+            /* 背景图核心样式 */
+            background-image: url('/static/bluesky.png');
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            /* 保留居中布局 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            /* 半透明蒙版，提升登录卡片可读性 */
+            position: relative;
+        }
+        /* 新增：背景蒙版，避免背景图遮挡内容 */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7); /* 可调整透明度，0.7是兼顾美观和可读性的最优值 */
+            z-index: -1;
+        }
+        .login-card {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(22, 93, 255, 0.15);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            overflow: hidden;
+            /* 提升卡片层级，确保在蒙版上方 */
+            z-index: 1;
+        }
+        /* 登录卡片顶部蓝色装饰条 */
+        .login-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #165DFF 0%, #0039CB 100%);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .login-header .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E8F3FF 0%, #D1E7FF 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #165DFF;
+            font-size: 36px;
+        }
+        .login-header h1 {
+            font-size: 26px;
+            color: #0039CB;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .login-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        /* 输入框带图标样式 */
+        .input-wrapper {
+            position: relative;
+        }
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #165DFF;
+            font-size: 16px;
+        }
+        input {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        input:focus {
+            border-color: #165DFF;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.1);
+        }
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(22, 93, 255, 0.2);
+        }
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(22, 93, 255, 0.3);
+        }
+        .error-msg {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #FEF0F0;
+            border: 1px solid #FDE2E2;
+        }
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+            font-size: 14px;
+        }
+        .register-link a {
+            color: #165DFF;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo">
+                <i class="fa-solid fa-plane"></i>
+            </div>
+            <h1>航空乘客满意度预测系统</h1>
+            <p>请输入账号信息登录系统</p>
+        </div>
+        {% if error %}
+        <div class="error-msg"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+        {% endif %}
+        <form method="POST" action="/login">
+            <!-- 移除角色隐藏域，后端从数据库自动匹配角色 -->
+            <div class="form-group">
+                <label>用户名</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="username" placeholder="请输入用户名" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="password" placeholder="请输入密码" required>
+                </div>
+            </div>
+            <button type="submit" class="login-btn"><i class="fa-solid fa-right-to-bracket"></i> 登录系统</button>
+        </form>
+        <div class="register-link">
+            还没有账号？<a href="/register">立即注册</a>
+        </div>
+    </div>
+</body>
+</html>

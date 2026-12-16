@@ -1,0 +1,24 @@
+特征名,重要性权重
+Online boarding,0.27135822
+Class,0.13064396
+Type of Travel_Personal Travel,0.10589544
+Inflight wifi service,0.1006045
+Inflight entertainment,0.0591094
+Customer Type_disloyal Customer,0.051704
+Checkin service,0.042731617
+Ease of Online booking,0.027515627
+Leg room service,0.027139295
+Seat comfort,0.026860554
+On-board service,0.024270928
+Cleanliness,0.02248857
+Baggage handling,0.021422602
+Gate location,0.018374551
+Inflight service,0.01770102
+Departure/Arrival time convenient,0.010814589
+Age,0.0097771995
+Gender_Male,0.007600823
+Arrival Delay in Minutes,0.0065663634
+Arrival Delay in Minutes_na,0.005744248
+Flight Distance,0.004996331
+Food and drink,0.0034567737
+Departure Delay in Minutes,0.0032234536

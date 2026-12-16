@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>航空乘客满意度预测系统</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+        }
+        body {
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .header {
+            background: #2185d0;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Tab切换样式 */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+        }
+        .tab-btn {
+            padding: 15px 20px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: #2185d0;
+            border-bottom: 2px solid #2185d0;
+            font-weight: bold;
+        }
+        .tab-btn:hover:not(.active) {
+            color: #2185d0;
+            background: #f8f9fa;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            width: 100%;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button.submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: #2185d0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        button.submit-btn:hover {
+            background: #1678c2;
+        }
+
+        /* 结果展示样式 */
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .result-box.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .result-box.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        /* 图表容器样式（强制占满空间） */
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin-top: 20px;
+            min-width: 800px;
+            border: 1px solid #eee; /* 加个边框方便看容器范围 */
+        }
+    </style>
+    <!-- 引入ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>航空乘客满意度预测系统</h1>
+            <p>基于XGBoost算法的智能预测与可视化分析</p>
+        </div>
+
+        <!-- Tab切换按钮 -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="single-predict">单条预测</button>
+            <button class="tab-btn" data-tab="batch-predict">批量预测</button>
+            <button class="tab-btn" data-tab="visual-analysis">可视化分析</button>
+        </div>
+
+        <!-- 单条预测面板 -->
+        <div class="tab-content active" id="single-predict">
+            <div class="form-group">
+                <label>性别（Gender）</label>
+                <select id="gender" required>
+                    <option value="Male">男性</option>
+                    <option value="Female">女性</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>客户类型（Customer Type）</label>
+                <select id="customer-type" required>
+                    <option value="Loyal Customer">忠诚客户</option>
+                    <option value="disloyal Customer">非忠诚客户</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>年龄（Age）</label>
+                <input type="number" id="age" min="0" max="100" value="30" required>
+            </div>
+            <div class="form-group">
+                <label>出行类型（Type of Travel）</label>
+                <select id="travel-type" required>
+                    <option value="Business travel">商务出行</option>
+                    <option value="Personal Travel">个人出行</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>舱位等级（Class）</label>
+                <select id="class" required>
+                    <option value="Business">商务舱</option>
+                    <option value="Eco">经济舱</option>
+                    <option value="Eco Plus">超级经济舱</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>飞行距离（Flight Distance）</label>
+                <input type="number" id="flight-distance" min="0" value="1000" required>
+            </div>
+            <div class="form-group">
+                <label>机上WiFi服务（1-5分）</label>
+                <input type="number" id="wifi-service" min="1" max="5" value="3" required>
+            </div>
+            <div class="form-group">
+                <label>出发/到达时间便利性（1-5分）</label>
+                <input type="number" id="time-convenient" min="1" max="5" value="3" required>
+            </div>
+            <div class="form-group">
+                <label>在线登机服务（1-5分）</label>
+                <input type="number" id="online-boarding" min="1" max="5" value="3" required>
+            </div>
+            <div class="form-group">
+                <label>出发延误分钟数</label>
+                <input type="number" id="departure-delay" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>到达延误分钟数</label>
+                <input type="number" id="arrival-delay" min="0" value="0">
+            </div>
+            <button id="predict-single-btn" class="submit-btn">提交预测</button>
+            
+            <!-- 预测结果展示 -->
+            <div id="single-result" class="result-box">
+                <h3 style="margin-bottom: 10px;">预测结果</h3>
+                <p>满意度：<span id="satisfaction-label"></span></p>
+                <p>置信度：<span id="confidence"></span>%</p>
+            </div>
+        </div>
+
+        <!-- 批量预测面板 -->
+        <div class="tab-content" id="batch-predict">
+            <div class="form-group">
+                <label>上传CSV批量预测文件</label>
+                <input type="file" id="batch-file" accept=".csv">
+            </div>
+            <button id="predict-batch-btn" class="submit-btn">批量预测</button>
+            <!-- 批量预测结果展示 -->
+            <div id="batch-result" class="result-box" style="margin-top: 20px; display: none;"></div>
+        </div>
+
+        <!-- 可视化分析面板 -->
+        <div class="tab-content" id="visual-analysis">
+            <div id="satisfaction-dist-chart" class="chart-container"></div>
+        </div>
+    </div>
+
+    <!-- JS交互逻辑 -->
+    <script>
+        // 全局变量，保存图表实例，避免重复初始化
+        let featureChart = null;
+
+        // 1. Tab切换功能（核心：切换到可视化时才初始化图表）
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                // 切换按钮激活状态
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                // 切换内容面板
+                const tabId = btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                const targetPanel = document.getElementById(tabId);
+                targetPanel.classList.add('active');
+
+                // 只有切换到可视化分析时，才加载并渲染图表
+                if (tabId === 'visual-analysis') {
+                    // 先确保容器可见，再延迟加载
+                    setTimeout(async () => {
+                        await loadAndRenderChart();
+                    }, 300);
+                }
+            });
+        });
+
+        // 2. 单条预测AJAX请求（原有逻辑完全保留）
+        document.getElementById('predict-single-btn').addEventListener('click', async () => {
+            // 收集表单数据
+            const data = {
+                "Gender": document.getElementById('gender').value,
+                "Customer Type": document.getElementById('customer-type').value,
+                "Age": parseInt(document.getElementById('age').value),
+                "Type of Travel": document.getElementById('travel-type').value,
+                "Class": document.getElementById('class').value,
+                "Flight Distance": parseInt(document.getElementById('flight-distance').value),
+                "Inflight wifi service": parseInt(document.getElementById('wifi-service').value),
+                "Departure/Arrival time convenient": parseInt(document.getElementById('time-convenient').value),
+                "Online boarding": parseInt(document.getElementById('online-boarding').value),
+                "Departure Delay in Minutes": parseInt(document.getElementById('departure-delay').value),
+                "Arrival Delay in Minutes": parseInt(document.getElementById('arrival-delay').value)
+            };
+
+            const resultBox = document.getElementById('single-result');
+            try {
+                // 发送AJAX请求
+                const response = await fetch('/api/predict/single', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                // 展示结果
+                if (result.code === 200) {
+                    resultBox.className = 'result-box success';
+                    document.getElementById('satisfaction-label').textContent = result.data.satisfaction_label;
+                    document.getElementById('confidence').textContent = result.data.confidence;
+                } else {
+                    resultBox.className = 'result-box error';
+                    resultBox.innerHTML = `<h3>预测失败</h3><p>${result.msg}</p>`;
+                }
+            } catch (error) {
+                resultBox.className = 'result-box error';
+                resultBox.innerHTML = `<h3>网络错误</h3><p>${error.message}</p>`;
+            }
+        });
+
+        // 3. 批量预测AJAX请求（新增）
+        document.getElementById('predict-batch-btn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('batch-file');
+            const resultBox = document.getElementById('batch-result');
+            const file = fileInput.files[0];
+            
+            // 校验文件
+            if (!file) {
+                resultBox.className = 'result-box error';
+                resultBox.innerHTML = '<h3>请选择CSV文件</h3>';
+                resultBox.style.display = 'block';
+                return;
+            }
+            if (!file.name.endsWith('.csv')) {
+                resultBox.className = 'result-box error';
+                resultBox.innerHTML = '<h3>仅支持上传CSV文件</h3>';
+                resultBox.style.display = 'block';
+                return;
+            }
+            
+            // 构造FormData（上传文件必须用FormData）
+            const formData = new FormData();
+            formData.append('batch_file', file);
+            
+            // 显示加载状态
+            resultBox.className = 'result-box success';
+            resultBox.innerHTML = '<h3>正在预测中，请稍候...</h3>';
+            resultBox.style.display = 'block';
+            
+            try {
+                // 发送请求
+                const response = await fetch('/api/predict/batch', {
+                    method: 'POST',
+                    body: formData  // 无需Content-Type，浏览器自动处理
+                });
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    // 显示成功结果和下载链接
+                    resultBox.innerHTML = `
+                        <h3>批量预测成功！</h3>
+                        <p>批次ID：${result.data.batch_id}</p>
+                        <p>处理数据量：${result.data.total_count}条</p>
+                        <a href="${result.data.download_url}" class="download-link" style="color: #2185d0; font-weight: bold;">
+                            点击下载预测结果CSV
+                        </a>
+                    `;
+                } else {
+                    resultBox.className = 'result-box error';
+                    resultBox.innerHTML = `<h3>预测失败</h3><p>${result.msg}</p>`;
+                }
+            } catch (error) {
+                resultBox.className = 'result-box error';
+                resultBox.innerHTML = `<h3>网络错误</h3><p>${error.message}</p>`;
+            }
+        });
+
+        // 4. 统一加载数据 + 渲染图表（核心修复）
+        async function loadAndRenderChart() {
+            try {
+                // 1. 先获取数据
+                const response = await fetch('/api/feature_importance', { method: 'GET' });
+                const result = await response.json();
+                let chartData = [];
+
+                if (result.code === 200 && result.data && result.data.length > 0) {
+                    chartData = result.data;
+                } else {
+                    throw new Error('接口返回空数据');
+                }
+
+                // 2. 获取容器并确保尺寸
+                const chartDom = document.getElementById('satisfaction-dist-chart');
+                if (!chartDom) {
+                    throw new Error('找不到图表容器');
+                }
+                chartDom.style.width = '100%';
+                chartDom.style.height = '400px';
+
+                // 3. 销毁旧实例（如果存在）
+                if (featureChart) {
+                    featureChart.dispose();
+                    featureChart = null;
+                }
+
+                // 4. 初始化新实例
+                featureChart = echarts.init(chartDom, null, {
+                    width: chartDom.offsetWidth,
+                    height: chartDom.offsetHeight
+                });
+
+                // 5. 设置图表配置
+                const option = {
+                    title: {
+                        text: 'XGBoost特征重要性TOP5',
+                        left: 'center',
+                        textStyle: { fontSize: 16, fontWeight: 'bold' }
+                    },
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: { type: 'shadow' },
+                        textStyle: { fontSize: 12 }
+                    },
+                    grid: {
+                        left: '10%',
+                        right: '10%',
+                        bottom: '10%',
+                        top: '15%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'value',
+                        name: '重要性分数',
+                        nameTextStyle: { fontSize: 12 },
+                        axisLabel: { fontSize: 11 }
+                    },
+                    yAxis: {
+                        type: 'category',
+                        data: chartData.map(item => item.feature_name),
+                        axisLabel: { fontSize: 11 }
+                    },
+                    series: [{
+                        name: '重要性分数',
+                        type: 'bar',
+                        barWidth: '40%',
+                        data: chartData.map(item => item.importance_score),
+                        itemStyle: { color: '#2185d0' },
+                        label: {
+                            show: true,
+                            position: 'right',
+                            fontSize: 10
+                        }
+                    }]
+                };
+
+                // 6. 渲染
+                featureChart.setOption(option);
+
+                // 7. 监听窗口变化
+                window.addEventListener('resize', () => {
+                    if (featureChart) {
+                        featureChart.resize({
+                            width: chartDom.offsetWidth,
+                            height: chartDom.offsetHeight
+                        });
+                    }
+                });
+
+                console.log('✅ 图表渲染成功');
+            } catch (e) {
+                console.error('❌ 图表加载失败，使用模拟数据:', e);
+                // 使用模拟数据兜底
+                const mockData = [
+                    {feature_name: '在线登机服务', importance_score: 0.156789, rank: 1},
+                    {feature_name: '机上WiFi服务', importance_score: 0.123456, rank: 2},
+                    {feature_name: '飞行距离', importance_score: 0.098765, rank: 3},
+                    {feature_name: '时间便利性', importance_score: 0.087654, rank: 4},
+                    {feature_name: '在线预订便捷性', importance_score: 0.076543, rank: 5},
+                ];
+                renderWithMockData(mockData);
+            }
+        }
+
+        // 兜底：用模拟数据渲染
+        function renderWithMockData(mockData) {
+            const chartDom = document.getElementById('satisfaction-dist-chart');
+            if (featureChart) {
+                featureChart.dispose();
+                featureChart = null;
+            }
+            featureChart = echarts.init(chartDom, null, {
+                width: chartDom.offsetWidth,
+                height: chartDom.offsetHeight
+            });
+
+            const option = {
+                title: {
+                    text: 'XGBoost特征重要性TOP5（模拟数据）',
+                    left: 'center',
+                    textStyle: { fontSize: 16, fontWeight: 'bold' }
+                },
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                grid: { left: '10%', right: '10%', bottom: '10%', top: '15%', containLabel: true },
+                xAxis: { type: 'value', name: '重要性分数' },
+                yAxis: { type: 'category', data: mockData.map(item => item.feature_name) },
+                series: [{
+                    name: '重要性分数',
+                    type: 'bar',
+                    barWidth: '40%',
+                    data: mockData.map(item => item.importance_score),
+                    itemStyle: { color: '#2185d0' },
+                    label: { show: true, position: 'right' }
+                }]
+            };
+
+            featureChart.setOption(option);
+        }
+
+        // 页面加载时，不自动渲染，只在切换到可视化时才渲染
+        window.onload = () => {
+            console.log('✅ 页面加载完成，等待切换到可视化分析');
+        };
+    </script>
+</body>
+</html>

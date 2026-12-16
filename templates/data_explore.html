@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据探索 - 航空乘客满意度预测系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #165DFF;
+        }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background-color: #f5f7fa;
+        }
+        .sidebar {
+            width: 220px;
+            background: linear-gradient(180deg, var(--primary-color) 0%, #0039CB 100%);
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        .sidebar-brand {
+            padding: 0 20px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar-menu li a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background: rgba(255,255,255,0.2);
+            border-left: 4px solid white;
+        }
+        .main-content {
+            margin-left: 220px;
+            padding: 30px;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #eee;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 15px 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: #f8f9ff;
+        }
+        .data-preview {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .stat-item {
+            background-color: #f8f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .chart-container {
+            height: 350px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧侧边栏 -->
+    <!-- 左侧垂直侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-plane-departure"></i>
+            航空乘客满意度预测系统
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard_admin') }}" class="sidebar-link active">
+                    <i class="fa-solid fa-house"></i>
+                    <span>首页</span>
+                </a>
+            </li>    
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                    <i class="fa-solid fa-user-circle"></i>
+                    <span>用户端首页</span>
+                </a>
+            </li>  
+            <li class="sidebar-item">
+                <a href="/admin/explore" class="sidebar-link">
+                    <i class="fa-solid fa-database"></i>
+                    <span>数据探索</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/train" class="sidebar-link">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>模型训练</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/models" class="sidebar-link">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span>模型管理</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/feedbacks" class="sidebar-link">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>反馈管理</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/users" class="sidebar-link">
+                    <i class="fa-solid fa-users"></i>
+                    <span>用户管理</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <h2 class="mb-4"><i class="fas fa-database"></i> 数据探索</h2>
+
+            <!-- 上传区域 -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-upload"></i> 上传CSV数据文件
+                </div>
+                <div class="card-body">
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" id="csvFile" accept=".csv" style="display: none;">
+                        <i class="fas fa-file-csv fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">点击或拖拽CSV文件到此处上传</p>
+                        <button class="btn btn-primary mt-2" onclick="document.getElementById('csvFile').click()">选择文件</button>
+                    </div>
+                    <div id="uploadStatus" class="mt-3"></div>
+                </div>
+            </div>
+
+            <!-- 数据预览 -->
+            <div class="card" id="dataPreviewCard" style="display: none;">
+                <div class="card-header">
+                    <i class="fas fa-table"></i> 数据预览
+                </div>
+                <div class="card-body">
+                    <div class="data-preview">
+                        <table class="table table-striped table-hover" id="dataTable">
+                            <thead id="tableHeader"></thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 基础统计分析 -->
+            <div class="card" id="statsCard" style="display: none;">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar"></i> 基础统计分析
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>数据基本信息</h5>
+                            <div id="basicInfo"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>缺失值统计</h5>
+                            <div id="missingValues"></div>
+                        </div>
+                    </div>
+                    <hr>
+                    <h5>数值特征统计</h5>
+                    <div class="data-preview">
+                        <table class="table table-striped" id="statsTable"></table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 特征分布可视化 -->
+            <div class="card" id="visualizationCard" style="display: none;">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie"></i> 特征分布可视化
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="featureSelect" class="form-label">选择特征：</label>
+                        <select class="form-select" id="featureSelect" onchange="plotFeatureDistribution()"></select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="featureChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据处理 -->
+            <div class="card" id="dataProcessCard" style="display: none;">
+                <div class="card-header">
+                    <i class="fas fa-tools"></i> 数据处理
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <button class="btn btn-primary me-2" onclick="handleMissingValues()">处理缺失值</button>
+                        <button class="btn btn-success me-2" onclick="downloadProcessedData()">下载处理后数据</button>
+                        <button class="btn btn-danger" onclick="clearAllData()">清空数据</button>
+                    </div>
+                    <div id="processStatus" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let rawData = null; // 存储原始数据
+        let processedData = null; // 存储处理后数据
+        let featureChartInstance = null; // 图表实例
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initDragAndDrop();
+            initFileUpload();
+        });
+
+        // 初始化拖拽上传
+        function initDragAndDrop() {
+            const uploadArea = document.getElementById('uploadArea');
+            const primaryColor = '#165DFF';
+
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.style.borderColor = primaryColor;
+                uploadArea.style.backgroundColor = '#f8f9ff';
+            });
+
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.style.borderColor = '#ddd';
+                uploadArea.style.backgroundColor = 'white';
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#ddd';
+                uploadArea.style.backgroundColor = 'white';
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].name.endsWith('.csv')) {
+                    document.getElementById('csvFile').files = files;
+                    document.getElementById('csvFile').dispatchEvent(new Event('change'));
+                } else {
+                    alert('请上传CSV格式文件！');
+                }
+            });
+        }
+
+        // 初始化文件上传
+        function initFileUpload() {
+            const fileInput = document.getElementById('csvFile');
+            const status = document.getElementById('uploadStatus');
+
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const formData = new FormData();
+                formData.append('csv_file', file);
+                
+                status.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> 正在上传并解析文件...</div>';
+                
+                // 🔥 彻底修复：只读取一次响应流，避免body stream already read错误
+                fetch('/api/data_explore/upload', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(async response => {
+                    // 1. 先一次性读取完整响应文本（只读取一次流）
+                    const responseText = await response.text();
+                    console.log('后端原始响应：', responseText); // 调试日志
+
+                    // 2. 判断HTTP状态码
+                    if (!response.ok) {
+                        throw new Error(`服务器错误：${response.status}，${responseText}`);
+                    }
+
+                    // 3. 尝试解析JSON
+                    try {
+                        const res = JSON.parse(responseText);
+                        return res;
+                    } catch (jsonError) {
+                        console.error('JSON解析失败，原始响应内容：', responseText);
+                        throw new Error('服务器返回格式错误，不是合法的JSON数据');
+                    }
+                })
+                .then(res => {
+                    if (res.code === 200) {
+                        status.innerHTML = '<div class="alert alert-success"><i class="fas fa-check"></i> 文件上传成功！</div>';
+                        rawData = res.data;
+                        processedData = JSON.parse(JSON.stringify(res.data));
+                        
+                        // 渲染页面
+                        showDataPreview();
+                        showStats();
+                        showVisualization();
+                        document.getElementById('dataProcessCard').style.display = 'block';
+                    } else {
+                        status.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> ${res.msg || '上传失败'}</div>`;
+                    }
+                })
+                .catch(error => {
+                    console.error('上传请求异常：', error);
+                    status.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> 上传失败：${error.message}</div>`;
+                });
+            });
+        }
+
+        // 显示数据预览
+        function showDataPreview() {
+            const card = document.getElementById('dataPreviewCard');
+            card.style.display = 'block';
+            
+            const header = document.getElementById('tableHeader');
+            const body = document.getElementById('tableBody');
+            
+            // 生成表头
+            const headers = Object.keys(rawData.data[0]);
+            header.innerHTML = '<tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr>';
+            
+            // 生成表体（只显示前20行）
+            const rows = rawData.data.slice(0, 20).map(row => {
+                return '<tr>' + headers.map(h => `<td>${row[h] !== null && row[h] !== undefined ? row[h] : ''}</td>`).join('') + '</tr>';
+            });
+            body.innerHTML = rows.join('');
+        }
+
+        // 显示统计信息
+        function showStats() {
+            const card = document.getElementById('statsCard');
+            card.style.display = 'block';
+            
+            // 基本信息
+            const basicInfo = document.getElementById('basicInfo');
+            basicInfo.innerHTML = `
+                <div class="stat-item">行数：${rawData.shape[0]}</div>
+                <div class="stat-item">列数：${rawData.shape[1]}</div>
+                <div class="stat-item">数值特征数：${rawData.numeric_cols.length}</div>
+                <div class="stat-item">分类特征数：${rawData.categorical_cols.length}</div>
+            `;
+            
+            // 缺失值
+            const missingValues = document.getElementById('missingValues');
+            let missingHtml = '';
+            if (Object.keys(rawData.missing_values).length === 0) {
+                missingHtml = '<div class="stat-item text-success">无缺失值</div>';
+            } else {
+                for (const [col, count] of Object.entries(rawData.missing_values)) {
+                    missingHtml += `<div class="stat-item">${col}：${count}条 (${(count/rawData.shape[0]*100).toFixed(2)}%)</div>`;
+                }
+            }
+            missingValues.innerHTML = missingHtml;
+            
+            // 数值特征统计
+            const statsTable = document.getElementById('statsTable');
+            if (rawData.describe && rawData.describe.length > 0) {
+                const statsHeaders = Object.keys(rawData.describe[0]);
+                statsTable.innerHTML = `
+                    <thead><tr>
+                        <th>特征名</th>
+                        ${statsHeaders.filter(h => h !== 'feature').map(h => `<th>${h}</th>`).join('')}
+                    </tr></thead>
+                    <tbody>
+                        ${rawData.describe.map(row => `
+                            <tr>
+                                <td>${row.feature}</td>
+                                ${statsHeaders.filter(h => h !== 'feature').map(h => {
+                                    const val = row[h];
+                                    return `<td>${val !== null && val !== undefined && !isNaN(val) ? Number(val).toFixed(4) : '-'}</td>`;
+                                }).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                `;
+            } else {
+                statsTable.innerHTML = '<div class="text-muted">无数值特征统计</div>';
+            }
+            
+            // 填充特征选择下拉框
+            const featureSelect = document.getElementById('featureSelect');
+            featureSelect.innerHTML = rawData.numeric_cols.map(col => `<option value="${col}">${col}</option>`).join('');
+        }
+
+        // 显示可视化
+        function showVisualization() {
+            const card = document.getElementById('visualizationCard');
+            card.style.display = 'block';
+            plotFeatureDistribution();
+        }
+
+        // 绘制特征分布
+        function plotFeatureDistribution() {
+            const feature = document.getElementById('featureSelect').value;
+            const ctx = document.getElementById('featureChart').getContext('2d');
+            
+            // 清空之前的图表
+            if (featureChartInstance) {
+                featureChartInstance.destroy();
+            }
+            
+            // 获取特征数据（过滤null和非数字）
+            const featureData = rawData.data.map(row => {
+                const val = row[feature];
+                return val !== null && val !== undefined && !isNaN(val) ? parseFloat(val) : null;
+            }).filter(val => val !== null);
+            
+            if (featureData.length === 0) {
+                alert('该特征无有效数据！');
+                return;
+            }
+            
+            // 分箱生成直方图数据
+            const bins = 10;
+            const min = Math.min(...featureData);
+            const max = Math.max(...featureData);
+            const binWidth = (max - min) / bins || 1; // 避免除零
+            const labels = [];
+            const counts = new Array(bins).fill(0);
+            
+            for (let i = 0; i < bins; i++) {
+                const start = min + i * binWidth;
+                const end = min + (i + 1) * binWidth;
+                labels.push(`${start.toFixed(1)}-${end.toFixed(1)}`);
+            }
+            
+            featureData.forEach(val => {
+                let binIndex = Math.floor((val - min) / binWidth);
+                if (binIndex >= bins) binIndex = bins - 1;
+                if (binIndex < 0) binIndex = 0;
+                counts[binIndex]++;
+            });
+            
+            // 绘制图表
+            featureChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `${feature} 分布`,
+                        data: counts,
+                        backgroundColor: 'rgba(22, 93, 255, 0.7)',
+                        borderColor: 'rgba(22, 93, 255, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: feature
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '频次'
+                            },
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `${feature} 分布直方图`,
+                            font: {
+                                size: 16
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 处理缺失值
+        function handleMissingValues() {
+            const status = document.getElementById('processStatus');
+            status.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> 正在处理缺失值...</div>';
+            
+            fetch('/api/data_explore/handle_missing', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({data: rawData.data})
+            })
+            .then(response => response.json())
+            .then(res => {
+                if (res.code === 200) {
+                    processedData = res.data;
+                    status.innerHTML = '<div class="alert alert-success"><i class="fas fa-check"></i> 缺失值处理完成！</div>';
+                    
+                    // 更新数据预览
+                    const headers = Object.keys(processedData[0]);
+                    const body = document.getElementById('tableBody');
+                    const rows = processedData.slice(0, 20).map(row => {
+                        return '<tr>' + headers.map(h => `<td>${row[h] !== null ? row[h] : ''}</td>`).join('') + '</tr>';
+                    });
+                    body.innerHTML = rows.join('');
+                } else {
+                    status.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> ${res.msg}</div>`;
+                }
+            })
+            .catch(error => {
+                status.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> 处理失败：' + error.message + '</div>';
+            });
+        }
+
+        // 下载处理后数据
+        function downloadProcessedData() {
+            if (!processedData) {
+                alert('暂无处理后数据！');
+                return;
+            }
+            
+            // 转换为CSV格式
+            const headers = Object.keys(processedData[0]);
+            const csvContent = [
+                headers.join(','),
+                ...processedData.map(row => headers.map(h => {
+                    const val = row[h];
+                    // 处理包含逗号或引号的值
+                    if (val !== null && val !== undefined) {
+                        const strVal = String(val);
+                        if (strVal.includes(',') || strVal.includes('"')) {
+                            return `"${strVal.replace(/"/g, '""')}"`;
+                        }
+                        return strVal;
+                    }
+                    return '';
+                }).join(','))
+            ].join('\n');
+            
+            // 创建下载链接
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `processed_data_${new Date().getTime()}.csv`);
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // 清空数据
+        function clearAllData() {
+            rawData = null;
+            processedData = null;
+            
+            document.getElementById('dataPreviewCard').style.display = 'none';
+            document.getElementById('statsCard').style.display = 'none';
+            document.getElementById('visualizationCard').style.display = 'none';
+            document.getElementById('dataProcessCard').style.display = 'none';
+            document.getElementById('uploadStatus').innerHTML = '';
+            document.getElementById('csvFile').value = '';
+            
+            // 清空图表
+            if (featureChartInstance) {
+                featureChartInstance.destroy();
+                featureChartInstance = null;
+            }
+        }
+    </script>
+</body>
+</html>

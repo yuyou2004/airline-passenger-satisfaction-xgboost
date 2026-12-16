@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>批量预测 - 航空乘客满意度预测系统</title>
+    <!-- 引入Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-image: url('/static/airplane.png');
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            z-index: -1;
+        }
+        /* 导航栏样式（和dashboard保持一致） */
+        .navbar {
+            background: linear-gradient(90deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(22, 93, 255, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar-brand i {
+            font-size: 24px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-links a:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        /* 批量预测卡片样式 */
+        .predict-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 30px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(22, 93, 255, 0.15);
+            border-top: 5px solid #165DFF;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .predict-card h2 {
+            font-size: 24px;
+            color: #0039CB;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #165DFF;
+            box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.1);
+        }
+        /* 文件上传样式 */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            cursor: pointer;
+        }
+        .file-upload-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            border: 2px dashed #165DFF;
+            border-radius: 8px;
+            background: rgba(22, 93, 255, 0.05);
+            color: #666;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .file-upload-label:hover {
+            background: rgba(22, 93, 255, 0.1);
+        }
+        .file-upload-label i {
+            font-size: 36px;
+            color: #165DFF;
+            margin-bottom: 10px;
+            display: block;
+        }
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(22, 93, 255, 0.3);
+        }
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        /* 结果展示区域 */
+        .result-section {
+            margin-top: 30px;
+            display: none;
+            padding: 20px;
+            border-radius: 8px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid #28A745;
+        }
+        .result-section h3 {
+            color: #28A745;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .download-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #165DFF;
+            text-decoration: none;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        .download-link:hover {
+            text-decoration: underline;
+        }
+        /* 加载动画 */
+        .loading {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+            color: #165DFF;
+        }
+        .loading-spinner {
+            font-size: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* 错误提示 */
+        .error-alert {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid #E74C3C;
+            color: #E74C3C;
+        }
+        /* 样本数据提示 */
+        .sample-tip {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #FFC107;
+            color: #856404;
+            font-size: 14px;
+        }
+        .sample-tip a {
+            color: #165DFF;
+            text-decoration: none;
+        }
+        .sample-tip a:hover {
+            text-decoration: underline;
+        }
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .predict-card {
+                padding: 20px 15px;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏（和dashboard保持一致） -->
+    <div class="navbar">
+        <div class="navbar-brand">
+            <i class="fa-solid fa-plane-departure"></i>
+            航空乘客满意度预测系统
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/predict"><i class="fa-solid fa-magnifying-glass-chart"></i> 乘客满意度预测</a>
+            <a href="/batch_predict"><i class="fa-solid fa-file-excel"></i> 批量预测</a>
+            <a href="/visualization"><i class="fa-solid fa-chart-pie"></i> 数据可视化</a>
+            <a href="/history"><i class="fa-solid fa-clock-rotate-left"></i> 历史记录</a>
+            <a href="/feedback"><i class="fa-solid fa-comment-dots"></i> 反馈建议</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="predict-card">
+            <h2><i class="fa-solid fa-file-csv"></i> 批量乘客满意度预测</h2>
+            
+            <!-- 批量预测表单 -->
+            <form id="batchPredictForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="selectedModel">选择预测模型</label>
+                    <select class="form-control" id="selectedModel" name="selected_model" required>
+                        <option value="best_xgb" selected>XGBoost（推荐）- 准确率96.4% | AUC99.53%</option>
+                        <option value="random_forest">随机森林 - 准确率94.25% | AUC98.96%</option>
+                        <option value="svm">支持向量机(SVM) - 准确率93.87% | AUC98.52%</option>
+                        <option value="logistic">逻辑回归 - 准确率86.91% | AUC92.81%</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>上传CSV文件</label>
+                    <div class="file-upload">
+                        <input type="file" class="file-upload-input" id="batchFile" name="batch_file" accept=".csv" required>
+                        <label for="batchFile" class="file-upload-label">
+                            <i class="fa-solid fa-cloud-upload"></i>
+                            <div>点击或拖拽CSV文件到此处上传</div>
+                            <div style="font-size: 12px; margin-top: 5px;">支持格式：.csv，建议单文件不超过10MB</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 样本数据提示 -->
+                <div class="sample-tip">
+                    <i class="fa-solid fa-lightbulb"></i> 
+                    提示：CSV文件需包含以下列：Gender, Customer Type, Age, Type of Travel, Class, Flight Distance, Inflight wifi service, Departure/Arrival time convenient, Online boarding, Departure Delay in Minutes, Arrival Delay in Minutes
+                    <br>
+                    <a href="javascript:downloadSample()">📥 下载示例CSV文件</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="predictBtn">
+                    <i class="fa-solid fa-play"></i> 开始批量预测
+                </button>
+
+                <!-- 加载动画 -->
+                <div class="loading" id="loading">
+                    <i class="fa fa-spinner loading-spinner"></i>
+                    <p>正在处理数据，请稍候...</p>
+                </div>
+
+                <!-- 错误提示 -->
+                <div class="error-alert" id="errorAlert">
+                    <i class="fa-solid fa-exclamation-circle"></i>
+                    <span id="errorMsg">上传失败，请检查文件格式</span>
+                </div>
+
+                <!-- 结果展示 -->
+                <div class="result-section" id="resultSection">
+                    <h3><i class="fa-solid fa-check-circle"></i> 批量预测完成！</h3>
+                    <p><strong>处理数据量：</strong> <span id="totalCount">0</span> 条</p>
+                    <p><strong>使用模型：</strong> <span id="modelUsed">XGBoost</span></p>
+                    <a href="#" class="download-link" id="downloadLink">
+                        <i class="fa-solid fa-download"></i> 下载预测结果CSV文件
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('batchPredictForm');
+            const predictBtn = document.getElementById('predictBtn');
+            const loading = document.getElementById('loading');
+            const errorAlert = document.getElementById('errorAlert');
+            const resultSection = document.getElementById('resultSection');
+            const batchFile = document.getElementById('batchFile');
+            
+            // 监听文件选择
+            batchFile.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    const fileName = this.files[0].name;
+                    // 更新上传提示文本
+                    const label = this.nextElementSibling;
+                    label.innerHTML = `<i class="fa-solid fa-file-csv"></i><div>已选择文件：${fileName}</div><div style="font-size: 12px; margin-top: 5px;">点击可重新选择</div>`;
+                }
+            });
+
+            // 表单提交事件
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 验证文件
+                if (!batchFile.files.length) {
+                    showError('请先上传CSV文件');
+                    return;
+                }
+                
+                // 准备FormData
+                const formData = new FormData();
+                formData.append('batch_file', batchFile.files[0]);
+                formData.append('selected_model', document.getElementById('selectedModel').value);
+                
+                // 显示加载，隐藏其他状态
+                predictBtn.disabled = true;
+                loading.style.display = 'block';
+                errorAlert.style.display = 'none';
+                resultSection.style.display = 'none';
+                
+                // 发送批量预测请求
+                fetch('/api/predict/batch', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(res => {
+                    loading.style.display = 'none';
+                    predictBtn.disabled = false;
+                    
+                    if (res.code === 200) {
+                        // 预测成功
+                        document.getElementById('totalCount').textContent = res.data.total_count;
+                        document.getElementById('modelUsed').textContent = {
+                            'best_xgb': 'XGBoost',
+                            'random_forest': '随机森林',
+                            'logistic': '逻辑回归',
+                            'svm': '支持向量机(SVM)'
+                        }[res.data.model_used] || res.data.model_used;
+                        document.getElementById('downloadLink').href = res.data.download_url;
+                        resultSection.style.display = 'block';
+                    } else {
+                        // 预测失败
+                        showError(res.msg || '批量预测失败，请重试');
+                    }
+                })
+                .catch(error => {
+                    loading.style.display = 'none';
+                    predictBtn.disabled = false;
+                    showError('网络错误，请检查连接后重试');
+                    console.error('批量预测请求失败：', error);
+                });
+            });
+
+            // 显示错误提示
+            function showError(msg) {
+                document.getElementById('errorMsg').textContent = msg;
+                errorAlert.style.display = 'block';
+                // 3秒后自动隐藏
+                setTimeout(() => {
+                    errorAlert.style.display = 'none';
+                }, 5000);
+            }
+
+            // 下载示例CSV文件
+            window.downloadSample = function() {
+                // 创建示例数据
+                const sampleData = `Gender,Customer Type,Age,Type of Travel,Class,Flight Distance,Inflight wifi service,Departure/Arrival time convenient,Online boarding,Departure Delay in Minutes,Arrival Delay in Minutes
+Male,Loyal Customer,45,Business travel,Business,1200,4,5,5,0,0
+Female,disloyal Customer,32,Personal Travel,Eco,800,2,3,2,15,20
+Male,Loyal Customer,58,Business travel,Business,1800,5,4,5,0,5
+Female,Loyal Customer,28,Business travel,Eco Plus,600,3,4,4,10,8`;
+                
+                // 创建Blob并下载
+                const blob = new Blob([sampleData], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', '批量预测示例数据.csv');
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+        });
+    </script>
+</body>
+</html>

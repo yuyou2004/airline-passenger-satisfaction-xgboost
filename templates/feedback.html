@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>反馈建议 - 航空乘客满意度预测系统</title>
+    <!-- 引入Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-image: url('/static/airplane.png');
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            z-index: -1;
+        }
+        /* 导航栏样式（和dashboard保持一致） */
+        .navbar {
+            background: linear-gradient(90deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(22, 93, 255, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar-brand i {
+            font-size: 24px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-links a:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        /* 反馈表单卡片 */
+        .feedback-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 30px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(22, 93, 255, 0.15);
+            border-top: 5px solid #165DFF;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .feedback-card h2 {
+            font-size: 24px;
+            color: #0039CB;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #165DFF;
+            box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.1);
+        }
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(22, 93, 255, 0.3);
+        }
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        /* 提示框样式 */
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid #28A745;
+            color: #28A745;
+        }
+        .alert-error {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid #E74C3C;
+            color: #E74C3C;
+        }
+        /* 历史反馈记录卡片 */
+        .history-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(22, 93, 255, 0.15);
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        .history-card h2 {
+            font-size: 22px;
+            color: #0039CB;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .feedback-item {
+            padding: 20px;
+            border-left: 4px solid #165DFF;
+            background: #F8FBFF;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .feedback-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(22, 93, 255, 0.1);
+        }
+        .feedback-item .time {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .feedback-item .content {
+            color: #333;
+            line-height: 1.6;
+        }
+        .no-history {
+            color: #999;
+            text-align: center;
+            padding: 20px 0;
+            font-size: 14px;
+        }
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .feedback-card, .history-card {
+                padding: 20px 15px;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏（和dashboard保持一致） -->
+    <div class="navbar">
+        <div class="navbar-brand">
+            <i class="fa-solid fa-plane-departure"></i>
+            航空乘客满意度预测系统
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard"><i class="fa-solid fa-house"></i> 首页</a>
+            <a href="/predict"><i class="fa-solid fa-magnifying-glass-chart"></i> 乘客满意度预测</a>
+            <a href="/batch_predict"><i class="fa-solid fa-file-excel"></i> 批量预测</a>
+            <a href="/visualization"><i class="fa-solid fa-chart-pie"></i> 数据可视化</a>
+            <a href="/history"><i class="fa-solid fa-clock-rotate-left"></i> 历史记录</a>
+            <a href="/feedback"><i class="fa-solid fa-comment-dots"></i> 反馈建议</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> 退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 反馈表单卡片 -->
+        <div class="feedback-card">
+            <h2><i class="fa-solid fa-comment-dots"></i> 反馈建议</h2>
+            <form id="feedbackForm">
+                <div class="form-group">
+                    <label for="feedbackContent">反馈内容</label>
+                    <textarea class="form-control" id="feedbackContent" placeholder="请输入您的宝贵建议、问题反馈或功能需求..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="fa-solid fa-paper-plane"></i> 提交反馈
+                </button>
+                <!-- 提交结果提示 -->
+                <div class="alert alert-success" id="successAlert">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span>反馈提交成功！我们会尽快处理您的建议。</span>
+                </div>
+                <div class="alert alert-error" id="errorAlert">
+                    <i class="fa-solid fa-exclamation-circle"></i>
+                    <span id="errorMsg">提交失败，请稍后重试</span>
+                </div>
+            </form>
+        </div>
+
+        <!-- 历史反馈记录卡片 -->
+        <div class="history-card">
+            <h2><i class="fa-solid fa-history"></i> 我的反馈记录</h2>
+            <div id="feedbackHistory">
+                <div class="no-history">暂无反馈记录，您可以提交第一条反馈</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('feedbackForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const successAlert = document.getElementById('successAlert');
+            const errorAlert = document.getElementById('errorAlert');
+            const feedbackContent = document.getElementById('feedbackContent');
+            
+            // 提交反馈表单
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 验证内容
+                const content = feedbackContent.value.trim();
+                if (!content) {
+                    showError('反馈内容不能为空');
+                    return;
+                }
+                
+                // 禁用按钮，显示加载状态
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 提交中...';
+                // 先彻底隐藏所有提示，避免叠加
+                successAlert.style.display = 'none';
+                errorAlert.style.display = 'none';
+                
+                // 发送反馈请求
+                fetch('/api/submit_feedback', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ content: content })
+                })
+                .then(response => response.json())
+                .then(res => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> 提交反馈';
+                    
+                    if (res.code === 200) {
+                        // 提交成功
+                        successAlert.style.display = 'flex';
+                        feedbackContent.value = '';
+                        // 3秒后隐藏成功提示
+                        setTimeout(() => {
+                            successAlert.style.display = 'none';
+                        }, 5000);
+                        // 刷新历史记录，把当前提交的内容传进去
+                        loadFeedbackHistory(content);
+                    } else {
+                        // 提交失败
+                        showError(res.msg || '反馈提交失败，请稍后重试');
+                    }
+                })
+                .catch(error => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> 提交反馈';
+                    showError('网络错误，请检查连接后重试');
+                    console.error('反馈提交请求失败：', error);
+                });
+            });
+            
+            // 显示错误提示
+            function showError(msg) {
+                document.getElementById('errorMsg').textContent = msg;
+                errorAlert.style.display = 'flex';
+                // 5秒后自动隐藏
+                setTimeout(() => {
+                    errorAlert.style.display = 'none';
+                }, 5000);
+            }
+            
+            // 加载历史反馈记录（修复版：接收content参数）
+            function loadFeedbackHistory(newContent = null) {
+                const feedbackHistory = document.getElementById('feedbackHistory');
+                
+                // 如果有新提交的内容，先添加到最前面
+                if (newContent) {
+                    const now = new Date();
+                    const timeStr = now.toLocaleString('zh-CN');
+                    // 简单的XSS防护
+                    const safeContent = newContent.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    
+                    const newItem = `
+                        <div class="feedback-item">
+                            <span class="time">${timeStr}</span>
+                            <div class="content">${safeContent}</div>
+                        </div>
+                    `;
+                    
+                    // 替换掉暂无记录的提示
+                    if (feedbackHistory.innerHTML.includes('暂无反馈记录')) {
+                        feedbackHistory.innerHTML = newItem;
+                    } else {
+                        feedbackHistory.innerHTML = newItem + feedbackHistory.innerHTML;
+                    }
+                }
+                
+                // 【可选扩展】如果后端有获取历史反馈的接口，可以在这里调用
+                /*
+                fetch('/api/feedback_history')
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.code === 200 && data.data.length > 0) {
+                            // 渲染历史记录
+                        }
+                    });
+                */
+            }
+            
+            // 页面加载时尝试初始化（如果有后端接口可以取消注释）
+            // loadFeedbackHistory();
+        });
+    </script>
+</body>
+</html>

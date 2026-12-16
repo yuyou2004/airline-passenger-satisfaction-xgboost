@@ -1,0 +1,5 @@
+﻿表名,行数,列数,列名
+feature_importance,21,3,"feature, importance, rank"
+model_metrics,3,5,"模型, 准确率, AUC, F1-Score, 召回率"
+test_data,1000,22,"Age, Class, Flight Distance, Inflight wifi service, Departure/Arrival time convenient, Ease of Online booking, Gate location, Food and drink, Online boarding, Seat comfort, Inflight entertainment, On-board service, Leg room service, Baggage handling, Checkin service, Inflight service, Cleanliness, Departure Delay in Minutes, Gender_Male, Customer Type_disloyal Customer, Type of Travel_Personal Travel, satisfaction"
+xgb_best_params,1,5,"learning_rate, max_depth, n_estimators, reg_alpha, reg_lambda"

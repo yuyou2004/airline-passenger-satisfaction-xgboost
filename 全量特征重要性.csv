@@ -1,0 +1,24 @@
+﻿特征名称,重要性分数
+Seat comfort,0.3992258
+Class,0.11699194
+Departure/Arrival time convenient,0.084899254
+Flight Distance,0.04997262
+Inflight service,0.046299446
+Type of Travel,0.045980304
+On-board service,0.035884757
+Leg room service,0.031161094
+Baggage handling,0.030622931
+Inflight entertainment,0.02784867
+Checkin service,0.025966756
+Departure Delay in Minutes,0.024912931
+Food and drink,0.021528069
+Cleanliness,0.019981656
+Age,0.008351687
+Ease of Online booking,0.008295534
+Gender,0.007714061
+Gate location,0.005630739
+Inflight wifi service,0.0031364763
+Online boarding,0.0022361055
+Arrival Delay in Minutes,0.0018821859
+Customer Type,0.0014769125
+Dummy_Feature,0.0

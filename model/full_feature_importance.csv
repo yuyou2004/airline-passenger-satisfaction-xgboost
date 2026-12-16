@@ -1,0 +1,24 @@
+索引,特征名,权重(影响因数),权重排名,影响等级
+8,Online boarding,0.3992258,1,高
+21,Type of Travel_Personal Travel,0.11699194,2,高
+3,Inflight wifi service,0.084899254,3,高
+1,Class,0.04997262,4,中
+14,Checkin service,0.046299446,5,中
+20,Customer Type_disloyal Customer,0.045980304,6,中
+10,Inflight entertainment,0.035884757,7,中
+11,On-board service,0.031161094,8,中
+12,Leg room service,0.030622931,9,中
+9,Seat comfort,0.02784867,10,中
+13,Baggage handling,0.025966756,11,中
+16,Cleanliness,0.024912931,12,中
+6,Gate location,0.021528069,13,低
+15,Inflight service,0.019981656,14,低
+0,Age,0.008351687,15,低
+4,Departure/Arrival time convenient,0.008295534,16,低
+18,Arrival Delay in Minutes,0.007714061,17,低
+5,Ease of Online booking,0.005630739,18,低
+2,Flight Distance,0.0031364763,19,低
+7,Food and drink,0.0022361055,20,低
+17,Departure Delay in Minutes,0.0018821859,21,低
+19,Gender_Male,0.0014769125,22,低
+22,Arrival Delay in Minutes_na,0.0,23,低

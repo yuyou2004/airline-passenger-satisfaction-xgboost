@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理 - 航空乘客满意度预测系统</title>
+    <!-- 引入Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入jQuery（用于AJAX请求） -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-image: url('/static/airplane.png');
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+            display: flex; /* 侧边栏+主内容flex布局 */
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            z-index: -1;
+        }
+        /* ------------- 左侧垂直侧边栏 ------------- */
+        .sidebar {
+            width: 220px;
+            background: linear-gradient(180deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+            padding: 20px 0;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            box-shadow: 2px 0 10px rgba(22, 93, 255, 0.3);
+        }
+        .sidebar-brand {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px 20px;
+            display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    border-bottom: 1px solid rgba(255,255,255,0.2);
+                    margin-bottom: 20px;
+        }
+        .sidebar-brand i {
+            font-size: 22px;
+        }
+        .sidebar-menu {
+            list-style: none;
+        }
+        .sidebar-item {
+            margin: 5px 0;
+        }
+        .sidebar-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+        .sidebar-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.2);
+            margin: 15px 20px;
+        }
+        /* ------------- 主内容区 ------------- */
+        .main-content {
+            margin-left: 220px; /* 侧边栏宽度 */
+            flex: 1;
+            padding: 20px;
+        }
+        /* 顶部导航栏：仅保留退出登录 */
+        .navbar {
+            background: linear-gradient(90deg, #165DFF 0%, #0039CB 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            box-shadow: 0 2px 10px rgba(22, 93, 255, 0.3);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-links a:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        /* 页面容器 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        /* 页面标题 */
+        .page-header {
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(232, 232, 232, 0.8);
+        }
+        .page-header h1 {
+            color: #0039CB;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-header h1 i {
+            font-size: 20px;
+        }
+        /* 卡片通用样式 */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border-left: 4px solid #165DFF;
+        }
+        .card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        /* 按钮样式 */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: #165DFF;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0039CB;
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        /* 用户表格 */
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .user-table th, .user-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #E8E8E8;
+            font-size: 14px;
+        }
+        .user-table th {
+            background: #F8FBFF;
+            color: #0039CB;
+            font-weight: 600;
+        }
+        .user-table tr:hover {
+            background: #F8FBFF;
+        }
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 {
+            color: #0039CB;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+        .close-btn:hover {
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #E8E8E8;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border 0.3s;
+            background: white;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #165DFF;
+        }
+        /* 预测记录表格 */
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .records-table th, .records-table td {
+            padding: 10px 15px;
+            text-align: left;
+            border-bottom: 1px solid #E8E8E8;
+            font-size: 14px;
+        }
+        .records-table th {
+            background: #F8FBFF;
+            color: #0039CB;
+            font-weight: 600;
+        }
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-size: 14px;
+        }
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 180px;
+            }
+            .main-content {
+                margin-left: 180px;
+            }
+            .user-table th, .user-table td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .action-btns {
+                flex-direction: column;
+                gap: 5px;
+            }
+            .btn {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧垂直侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-plane-departure"></i>
+            航空乘客满意度预测系统
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard_admin') }}" class="sidebar-link">
+                    <i class="fa-solid fa-house"></i>
+                    <span>首页</span>
+                </a>
+            </li>    
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                    <i class="fa-solid fa-user-circle"></i>
+                    <span>用户端首页</span>
+                </a>
+            </li>  
+            <li class="sidebar-item">
+                <a href="/admin/explore" class="sidebar-link">
+                    <i class="fa-solid fa-database"></i>
+                    <span>数据探索</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/train" class="sidebar-link">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>模型训练</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/models" class="sidebar-link">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span>模型管理</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/feedbacks" class="sidebar-link">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>反馈管理</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/admin/users" class="sidebar-link active">
+                    <i class="fa-solid fa-users"></i>
+                    <span>用户管理</span>
+                </a>
+            </li>
+            <li class="sidebar-divider"></li>
+            <li class="sidebar-item">
+                <a href="/logout" class="sidebar-link">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>退出登录</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 顶部导航栏 -->
+        <div class="navbar">
+            <div class="nav-links">
+                <a href="/logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    退出登录
+                </a>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- 页面标题 -->
+            <div class="page-header">
+                <h1>
+                    <i class="fa-solid fa-users"></i>
+                    用户列表
+                </h1>
+            </div>
+
+            <!-- 用户列表卡片 -->
+            <div class="card">
+                <h3>
+                    <i class="fa-solid fa-user-group"></i>
+                    系统用户
+                    <button class="btn btn-success" id="addUserBtn" style="margin-left: auto;">
+                        <i class="fa-solid fa-plus"></i>
+                        添加用户
+                    </button>
+                </h3>
+                
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>用户ID</th>
+                            <th>用户名</th>
+                            <th>角色</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>
+                                {% if user.role == 'admin' %}
+                                    <span style="color: #165DFF; font-weight: 600;">管理员</span>
+                                {% else %}
+                                    <span style="color: #666;">普通用户</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.create_time }}</td>
+                            <td class="action-btns">
+                                <button class="btn btn-primary view-records-btn" data-user-id="{{ user.id }}">
+                                    <i class="fa-solid fa-history"></i>
+                                    查看记录
+                                </button>
+                                <button class="btn btn-danger delete-user-btn" data-user-id="{{ user.id }}">
+                                    <i class="fa-solid fa-trash"></i>
+                                    删除
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <i class="fa-solid fa-inbox" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>
+                                暂无用户数据
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加用户模态框 -->
+    <div class="modal" id="addUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加新用户</h3>
+                <button class="close-btn" id="closeAddModal">&times;</button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="newUsername" name="username" required placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="newPassword" name="password" required placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <label>角色</label>
+                    <select id="newRole" name="role">
+                        <option value="user">普通用户</option>
+                        <option value="admin">管理员</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%;">
+                    <i class="fa-solid fa-check"></i>
+                    创建用户
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 查看预测记录模态框 -->
+    <div class="modal" id="recordsModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3>用户预测记录</h3>
+                <button class="close-btn" id="closeRecordsModal">&times;</button>
+            </div>
+            <div id="recordsContent">
+                <!-- 记录将通过AJAX加载 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // 打开添加用户模态框
+            $('#addUserBtn').click(function() {
+                $('#addUserModal').css('display', 'flex');
+            });
+
+            // 关闭添加用户模态框
+            $('#closeAddModal').click(function() {
+                $('#addUserModal').css('display', 'none');
+            });
+
+            // 关闭查看记录模态框
+            $('#closeRecordsModal').click(function() {
+                $('#recordsModal').css('display', 'none');
+            });
+
+            // 点击模态框外部关闭
+            $(window).click(function(e) {
+                if (e.target.id == 'addUserModal') {
+                    $('#addUserModal').css('display', 'none');
+                }
+                if (e.target.id == 'recordsModal') {
+                    $('#recordsModal').css('display', 'none');
+                }
+            });
+
+            // 添加用户表单提交
+            $('#addUserForm').submit(function(e) {
+                e.preventDefault();
+                $.ajax({
+                    url: '/api/add_user',
+                    type: 'POST',
+                    data: {
+                        username: $('#newUsername').val(),
+                        password: $('#newPassword').val(),
+                        role: $('#newRole').val()
+                    },
+                    success: function(response) {
+                        if (response.code === 200) {
+                            alert('用户创建成功！');
+                            location.reload();
+                        } else {
+                            alert('创建失败：' + response.msg);
+                        }
+                    },
+                    error: function() {
+                        alert('请求失败，请稍后重试');
+                    }
+                });
+            });
+
+            // 删除用户
+            $('.delete-user-btn').click(function() {
+                if (confirm('确定要删除该用户吗？')) {
+                    var userId = $(this).data('user-id');
+                    $.ajax({
+                        url: '/api/delete_user',
+                        type: 'POST',
+                        data: { user_id: userId },
+                        success: function(response) {
+                            if (response.code === 200) {
+                                alert('用户删除成功！');
+                                location.reload();
+                            } else {
+                                alert('删除失败：' + response.msg);
+                            }
+                        },
+                        error: function() {
+                            alert('请求失败，请稍后重试');
+                        }
+                    });
+                }
+            });
+
+            // 查看用户预测记录
+            $('.view-records-btn').click(function() {
+                var userId = $(this).data('user-id');
+                $('#recordsModal').css('display', 'flex');
+                $('#recordsContent').html('<div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i><br>加载中...</div>');
+                
+                $.ajax({
+                    url: '/api/user_records/' + userId,
+                    type: 'GET',
+                    success: function(response) {
+                        if (response.code === 200 && response.data.length > 0) {
+                            var html = '<table class="records-table"><thead><tr><th>预测时间</th><th>模型</th><th>满意度</th><th>置信度</th></tr></thead><tbody>';
+                            response.data.forEach(function(record) {
+                                html += '<tr>';
+                                html += '<td>' + record.predict_time + '</td>';
+                                html += '<td>' + record.model_name + '</td>';
+                                html += '<td>' + (record.satisfaction_label == 1 ? '<span style=\"color: #27AE60;\">满意</span>' : '<span style=\"color: #E74C3C;\">不满意</span>') + '</td>';
+                                html += '<td>' + (record.confidence * 100).toFixed(1) + '%</td>';
+                                html += '</tr>';
+                            });
+                            html += '</tbody></table>';
+                            $('#recordsContent').html(html);
+                        } else {
+                            $('#recordsContent').html('<div class="empty-state"><i class=\"fa-solid fa-inbox\"></i><br>该用户暂无预测记录</div>');
+                        }
+                    },
+                    error: function() {
+                        $('#recordsContent').html('<div class=\"empty-state\" style=\"color: #E74C3C;\"><i class=\"fa-solid fa-exclamation-circle\"></i><br>加载失败，请稍后重试</div>');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
