@@ -141,9 +141,6 @@ http://127.0.0.1:5000
 | [`.gitignore`](.gitignore) | 忽略 `.env`、虚拟环境和 Python 缓存 |
 | [`requirements.txt`](requirements.txt) | 项目依赖及测试过的版本 |
 | [`baomin.py`](baomin.py) | 旧版本 Flask 应用备份，保留作历史参考，当前入口以 `app.py` 为准 |
-| [`1111.py`](1111.py) | 空文件，占位 |
-| [`baomin2.model.py`](baomin2.model.py) | 空文件，占位 |
-| [`requirements,txt`](requirements,txt) | 空的旧文件（文件名有误）；请使用 `requirements.txt` |
 
 ### 数据库相关
 
